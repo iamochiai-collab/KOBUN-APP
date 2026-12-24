@@ -57,8 +57,10 @@ nav button{flex:1;max-width:200px;color:#dcc9ea;height:60px;font-weight:700}nav 
 <style>
 .tools{background:var(--mur);color:#fff}.tools .wrap{display:grid;gap:12px}.tools h2{font-size:30px}.tools input,.tools select{background:var(--bg);color:var(--ink);border:0;border-radius:8px;height:44px;padding:0 12px;width:100%;font-size:16px}.tools .row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}.tools .chip{color:var(--ink)}.tools .chip[aria-pressed=true]{background:var(--yama);color:#2a1238}
 @media(max-width:600px){.tools .row{grid-template-columns:1fr 1fr}.tools .row input{grid-column:1/3}}
-.w{border-bottom:1px solid var(--line);padding:22px 0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:8px 28px}.w>*{grid-column:1}.w .ex{grid-column:2;grid-row:1/9}@media(max-width:760px){.w{display:block}.w>*{margin-top:12px}}
-.hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.hd b{font:700 32px/1.2 var(--min)}.hd .n{color:var(--key);font-weight:700}.hd .k{font:500 18px var(--min)}.hd .p,.sub{color:var(--sub);font-size:14px}.hd .st{color:light-dark(#9a6b00,#f5bd1f);letter-spacing:1px}
+.w{border-bottom:1px solid var(--line);padding:12px 0}.w .rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}.w .ms{line-height:1.5;margin-top:4px}
+.w .dt{background:var(--fuji);color:var(--key);border-radius:8px;padding:6px 14px;font-weight:700;font-size:15px;white-space:nowrap}.w .dt[aria-expanded=true]{background:var(--mur);color:#fff}
+.more{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px 28px;padding:14px 0 10px;align-items:start}.more .l{display:grid;gap:12px}@media(max-width:760px){.more{grid-template-columns:minmax(0,1fr)}}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.hd b{font:700 32px/1.2 var(--min)}.rw .hd b{font-size:24px}.rw .hd .k{font-size:16px}.hd .n{color:var(--key);font-weight:700}.hd .k{font:500 18px var(--min)}.hd .p,.sub{color:var(--sub);font-size:14px}.hd .st{color:light-dark(#9a6b00,#f5bd1f);letter-spacing:1px}
 .ms{font-weight:700}.ms span{margin-right:10px;display:inline-block}.ms .g{background:var(--key);color:var(--bg);font-size:13px;border-radius:4px;padding:0 6px;margin-right:6px}
 .nt b{background:var(--fuji);border-radius:4px;padding:1px 7px;font-size:13px;margin-right:6px}.nt{font-size:15px}.nt p{margin-top:4px}
 .ex>div{background:var(--fuji);border-radius:10px;padding:12px 16px;margin-bottom:10px}.rl button{min-height:32px;color:var(--key);text-decoration:underline;padding:0}
@@ -184,9 +186,11 @@ $('sess').onclick=e=>{const o=e.target.closest('[data-o]');if(o)return answer(o)
 /* ---- 単語帳 ---- */
 const head=w=>`<div class="hd"><span class="n">${p4(w.n)}</span><b>${esc(w.w)}</b>${w.k?`<span class="k">【${esc(w.k)}】</span>`:''}<span class="p">${esc(w.p)}</span><span class="st" aria-label="重要度${w.s}">${'★'.repeat(w.s)}</span></div>`;
 const note=(a)=>a.length?`<div class="nt">${a.map(t=>`<p><b>${esc(t[0])}</b>${esc(t[1])}${t[2]?`<br><span class="hid">答　${esc(t[2])}</span>`:''}</p>`).join('')}</div>`:'';
-const ent=w=>`<article class="w" id="w${w.n}">${head(w)}<p class="ms"><span class="hid">${ms(w,1)}</span></p>${note(w.note)}<div class="hid">${tree(w)}</div>${w.rel.length?`<div class="rl sub">${w.rel.map(r=>`<div>${esc(r).replace(/→\s*(\d{4})/g,(m,n)=>` <button data-j="${+n}">→${n}</button>`)}</div>`).join('')}</div>`:''}${note(w.tip)}<div class="ex">${w.ex.map(e=>`<div><p class="kob">${jj(e)}</p><p class="hid" style="font-size:15px">${esc(e.t)}</p><p class="sub">${esc(e.s)}</p></div>`).join('')}</div></article>`;
+const ent=w=>`<article class="w" id="w${w.n}"><div class="rw"><div><div class="hd"><span class="n">${p4(w.n)}</span><b>${esc(w.w)}</b>${w.k?`<span class="k">【${esc(w.k)}】</span>`:''}</div><p class="ms"><span class="hid">${ms(w,1)}</span></p></div><button class="dt" data-w="${w.n}" aria-expanded="false" aria-label="${esc(w.w)}の詳細">詳細</button></div></article>`;
+const det=w=>`<div class="more"><div class="l"><p class="hd"><span class="p">${esc(w.p)}</span><span class="st" aria-label="重要度${w.s}">${'★'.repeat(w.s)}</span></p>${note(w.note)}<div class="hid">${tree(w)}</div>${w.rel.length?`<div class="rl sub">${w.rel.map(r=>`<div>${esc(r).replace(/→\s*(\d{4})/g,(m,n)=>` <button data-j="${+n}">→${n}</button>`)}</div>`).join('')}</div>`:''}${note(w.tip)}</div><div class="ex">${w.ex.map(e=>`<div><p class="kob">${jj(e)}</p><p class="hid" style="font-size:15px">${esc(e.t)}</p><p class="sub">${esc(e.s)}</p></div>`).join('')}</div></div>`;
+const tog=b=>{const a=b.closest('.w'),o=a.querySelector('.more');if(o)o.remove();else a.insertAdjacentHTML('beforeend',det(BY[b.dataset.w]));b.setAttribute('aria-expanded',!o);b.textContent=o?'詳細':'とじる'};
 $('bd').innerHTML='<option value="0">ぜんぶ（600語）</option>'+D.map((d,i)=>`<option value="${i+1}">${esc(d)}（${nr(i+1)}）</option>`).join('');
-let L=[],shown=0;const more=()=>{$('mo')?.remove();$('list').insertAdjacentHTML('beforeend',L.slice(shown,shown+20).map(ent).join(''));shown+=20;if(shown<L.length)$('list').insertAdjacentHTML('beforeend',`<button class="btn" id="mo" style="margin-top:20px">つぎの20語（のこり ${L.length-shown}語）</button>`)};
+let L=[],shown=0;const more=()=>{$('mo')?.remove();$('list').insertAdjacentHTML('beforeend',L.slice(shown,shown+40).map(ent).join(''));shown+=40;if(shown<L.length)$('list').insertAdjacentHTML('beforeend',`<button class="btn" id="mo" style="margin-top:20px">つぎを見る（のこり ${L.length-shown}語）</button>`)};
 const hira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 function book(){const q=hira($('q').value.trim()),d=+$('bd').value,wk=$('weak').getAttribute('aria-pressed')==='true';
  L=W.filter(w=>(q?(w.w+w.k+mt(w)).includes(q):(!d||w.d===d))&&(!wk||!lv(w.n)));const o=$('bo').value;
@@ -195,7 +199,7 @@ function book(){const q=hira($('q').value.trim()),d=+$('bd').value,wk=$('weak').
 $('q').oninput=$('bd').onchange=$('bo').onchange=book;
 $('red').onclick=e=>{const v=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',v);$('list').classList.toggle('sheet',v);document.querySelectorAll('.open').forEach(x=>x.classList.remove('open'))};
 $('weak').onclick=e=>{e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true');book()};
-$('list').onclick=e=>{if(e.target.id==='mo')return more();const j=e.target.closest('[data-j]');if(j){$('q').value='';$('bd').value=BY[j.dataset.j].d;$('bo').value='n';$('weak').setAttribute('aria-pressed',false);book();$('w'+j.dataset.j)?.scrollIntoView();return}
+$('list').onclick=e=>{if(e.target.id==='mo')return more();const t=e.target.closest('.dt');if(t)return tog(t);const j=e.target.closest('[data-j]');if(j){$('q').value='';$('bd').value=BY[j.dataset.j].d;$('bo').value='n';$('weak').setAttribute('aria-pressed',false);book();const a=$('w'+j.dataset.j);if(a){tog(a.querySelector('.dt'));a.scrollIntoView()}return}
  e.target.closest('.sheet .hid')?.classList.toggle('open')};
 
 /* ---- プリント ---- */
