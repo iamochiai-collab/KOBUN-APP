@@ -62,6 +62,7 @@ nav button{flex:1;max-width:200px;color:#dcc9ea;height:60px;font-weight:700}nav 
  .card{position:relative;user-select:none;-webkit-user-select:none;will-change:transform}.tag{position:absolute;top:18px;font-weight:700;font-size:20px;border:3px solid;border-radius:8px;padding:2px 12px;opacity:0;background:var(--bg)}.tag.r{left:18px;color:var(--key);transform:rotate(-8deg)}.tag.l{right:18px;color:var(--aka);transform:rotate(8deg)}
  .q{background:var(--fuji);border-radius:14px;padding:22px;min-height:130px;display:grid;align-content:center;position:relative}
  .rate{position:fixed;left:50%;bottom:96px;translate:-50% 0;white-space:nowrap;z-index:9;background:var(--yama);color:#2a1238;border-radius:18px;padding:12px 28px;text-align:center;font:700 32px/1.25 var(--min);pointer-events:none;animation:pop .35s}.rate small{display:block;font:700 15px var(--go)}@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:none;opacity:1}}
+ .got{display:grid;gap:6px;margin-top:12px}.got p{border:2px dashed var(--line);border-radius:8px;padding:5px 12px;font-size:15px;color:var(--sub)}.got .f{background:var(--yama);border:2px solid var(--yama);color:#2a1238;font-weight:700}.got .n{border:2px solid var(--key);color:var(--key);font-weight:700}
  .ring{width:168px;height:168px;border-radius:50%;margin:auto;display:grid;place-content:center;text-align:center;background:radial-gradient(var(--bg) 63%,#0000 64%),conic-gradient(var(--yama) var(--p),var(--line) 0);animation:pop .4s}.ring b{font:700 44px/1 var(--min)}
  .rl2{border-top:1px solid var(--line)}.rl2>div{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}.rl2 b{font:700 19px var(--min)}.rl2 .m{font-size:14px;display:block;line-height:1.5}.rl2 .o{color:var(--key);font-weight:700}.rl2 .x{color:var(--aka);font-weight:700}.rl2 .z{font-size:13px;color:var(--sub);display:flex;gap:5px;align-items:center}
  .setup{display:grid;gap:18px;max-width:560px}.setup .big{font:700 28px/1.3 var(--min)}
@@ -188,34 +189,40 @@ function setup(d){
  <div><div class="seg">${seg()}</div><button class="btn y go" data-a="ten">10語 はじめる<small>にがて・まだの語から出ます</small></button><div class="two"><button class="btn g" data-a="all">20語ぜんぶ</button><button class="btn g" data-a="book">単語帳で見る</button></div></div>
  <div class="rl2">${ws.map(w=>`<div><span class="dot l${st(w.n)}"></span><span><b>${esc(w.w)}</b><span class="m">${esc(mt(w))}</span></span><span class="z">${LN[st(w.n)]}</span></div>`).join('')}</div></div>`);
 }
-const start=(k,ws,o={})=>{clearTimeout(tm);X={...X,...o,k,q:k==='cards'?ws.slice():shuf(ws),i:0,ng:[],h:[],n:ws.length,cb:0};step()};
+const start=(k,ws,o={})=>{clearTimeout(tm);X={...X,...o,k,q:k==='cards'?ws.slice():shuf(ws),i:0,sg:0,ng:[],h:[],n:ws.length,cb:0};step()};
 const top_=()=>`<div class="top"><button class="chip" data-a="back">やめる</button><div class="bar"><u style="width:${X.i/X.q.length*100}%"></u></div><span>${X.i+1}/${X.q.length}</span></div>`;
 const TG='<span class="tag r">おぼえた</span><span class="tag l">まだ</span>';
 function step(){
- clearTimeout(tm);$('sess').classList.remove('ans');
+ clearTimeout(tm);X.wait=false;$('sess').classList.remove('ans');
  if(X.i>=X.q.length)return fin();
- const w=X.q[X.i];X.t=Date.now();
+ const w=X.q[X.i];if(!X.sg)X.t=Date.now();
  if(X.k==='cards'){sess(top_()+`<button class="card" data-a="flip">${TG}<span class="front"><span class="tate${lon(w)}">${esc(w.w)}</span><span class="sub">タップで意味　← まだ　おぼえた →</span></span></button>`,bk()+'<button class="btn y" data-a="flip">意味を見る</button>');return}
  const e=w.ex.find(e=>e.j.some(x=>x[1])&&!e.a)||w.ex.find(e=>e.j.some(x=>x[1]));
- const tok=new Set(w.m.flatMap(m=>m[0].split(/[・（）／]/)).filter(x=>x.length>1)),pos=w.p.slice(0,2);
- const ok=v=>v.n!==w.n&&v.w!==w.w&&!v.m.some(m=>m[0].split(/[・（）／]/).some(x=>tok.has(x)));
- let c=shuf(W.filter(v=>v.p.slice(0,2)===pos&&ok(v))).slice(0,3);if(c.length<3)c=c.concat(shuf(W.filter(v=>ok(v)&&!c.includes(v))).slice(0,3-c.length));
- const os=shuf([w,...c]);
- const Q=X.k==='qw'?`<p style="font-weight:700;font-size:20px">${esc(mt(w))}</p>`:X.k==='qe'&&e?`<p class="kob">${jj(e)}</p><p class="sub">${esc(e.s)}</p>`:`<p style="font:700 40px/1.3 var(--min);text-align:center">${esc(w.w)}</p>`;
- sess(top_()+`<div class="q">${Q}</div>`+os.map(v=>`<button class="opt" data-o="${v.n}">${X.k==='qw'?esc(v.w):ms(v)}</button>`).join('')+'<div id="af"></div>',bk()+'<button class="btn g" data-a="idk">わからない</button>');
+ // 意味は1つずつ出す。「意味をえらぶ」は全部の意味を順に当てて正解。「例文で」は、その文での意味を1つ当てる
+ const qe=X.k==='qe'&&e&&w.q!==-1,all=X.k==='qw',N=all||qe?1:w.m.length,si=qe?w.q??0:X.sg;X.N=N;
+ const key=t=>t.split(/[・（）／]/).filter(x=>x),tok=new Set(w.m.flatMap(m=>key(m[0]))),pos=w.p.slice(0,2);
+ const ok=v=>v.n!==w.n&&v.w!==w.w&&!v.m.some(m=>key(m[0]).some(x=>tok.has(x)));
+ let os;if(all){let c=shuf(W.filter(v=>v.p.slice(0,2)===pos&&ok(v))).slice(0,3);if(c.length<3)c=c.concat(shuf(W.filter(v=>ok(v)&&!c.includes(v))).slice(0,3-c.length));os=shuf([w,...c]).map(v=>[v.n,v.w])}
+ else{const a=w.m[si][0],d=qe&&!w.v?shuf(w.m.filter((m,i)=>i!==si).map(m=>m[0])).slice(0,2):[],same=v=>v.p.slice(0,2)===pos;
+  for(const v of shuf(W.filter(v=>ok(v)&&same(v))).concat(shuf(W.filter(v=>ok(v)&&!same(v))))){if(d.length>=3)break;const t=shuf(v.m)[0][0];if(!d.some(x=>key(x).some(y=>key(t).includes(y))))d.push(t)}
+  os=shuf([[w.n,a],...d.map(t=>[0,t])])}
+ const Q=all?`<p style="font-weight:700;font-size:20px">${esc(mt(w))}</p>`:qe?`<p class="kob">${jj(e)}</p><p class="sub">${esc(e.s)}</p>`:`<p style="font:700 40px/1.3 var(--min);text-align:center">${esc(w.w)}</p>${N>1?`<div class="got">${w.m.map((m,i)=>`<p class="${i<si?'f':i===si?'n':''}">${CN[i]}${i<si?esc(m[0]):i===si?`の意味は？（全部で${N}つ）`:''}</p>`).join('')}</div>`:''}`;
+ sess(top_()+`<div class="q">${Q}</div>`+os.map(o=>`<button class="opt" data-o="${o[0]}">${esc(o[1])}</button>`).join('')+'<div id="af"></div>',bk()+'<button class="btn g" data-a="idk">わからない</button>');
 }
 function flip(){const w=X.q[X.i];
  sess(top_()+`<div class="card" style="gap:14px">${TG}${head(w)}<p class="ms">${ms(w,1)}</p>${tree(w)}${w.ex.slice(0,1).map(e=>`<div><p class="kob">${jj(e)}</p><p class="sub">${esc(e.t)} — ${esc(e.s)}</p></div>`).join('')}</div>`,bk()+'<button class="btn g" data-a="no">まだ</button><button class="btn y" data-a="yes">おぼえた</button>');}
 const rec=(w,ok)=>{const t=today(),g=S.log[t]??=[0,0];g[0]++;if(ok)g[1]++;X.h.push([w.n,S.r[w.n]?S.r[w.n].slice():null,ok,t]);mark(w.n,ok);if(!ok)X.ng.push(w)};
-const undo=()=>{const h=X.h.pop();if(!h)return;if(h[1])S.r[h[0]]=h[1];else delete S.r[h[0]];const g=S.log[h[3]];if(g){g[0]--;if(h[2])g[1]--;if(g[0]<1)delete S.log[h[3]]}save();if(!h[2])X.ng.pop();X.cb=0;X.i=X.h.length;step()};
-const next=()=>{X.i++;step()};
-function answer(b){const w=X.q[X.i],ok=!!b&&+b.dataset.o===w.n;if(X.h.length>X.i)return;
- const sec=(Date.now()-X.t)/1000;$('sess').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.o===w.n)x.classList.add('ok')});if(b&&!ok)b.classList.add('ng');rec(w,ok);beep(ok);
+const undo=()=>{const h=X.h.pop();if(!h)return;if(h[1])S.r[h[0]]=h[1];else delete S.r[h[0]];const g=S.log[h[3]];if(g){g[0]--;if(h[2])g[1]--;if(g[0]<1)delete S.log[h[3]]}save();if(!h[2])X.ng.pop();X.cb=0;X.sg=0;X.i=X.h.length;step()};
+const next=()=>{X.i++;X.sg=0;step()};
+function answer(b){const w=X.q[X.i],ok=!!b&&+b.dataset.o===w.n;if(X.h.length>X.i||X.wait)return;
+ const sec=(Date.now()-X.t)/1000;$('sess').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.o===w.n)x.classList.add('ok')});if(b&&!ok)b.classList.add('ng');beep(ok);
+ if(ok&&X.sg<X.N-1){X.wait=true;$('sess').querySelectorAll('.act button').forEach(x=>x.disabled=true);tm=setTimeout(()=>{X.sg++;step()},600);return} // のこりの意味へ
+ rec(w,ok);
  const act=$('sess').querySelector('.act>div');act.innerHTML='<button class="btn y" data-a="next">つぎへ</button>';act.firstChild.focus({preventScroll:true});
- if(ok){X.cb++;const len=X.k==='qe'?3:0; // 正解は評価を出して、自動でつぎへ
+ if(ok){X.cb++;const len=X.k==='qe'?3:(X.N-1)*3; // 正解は評価を出して、自動でつぎへ
   $('sess').insertAdjacentHTML('beforeend',`<div class="rate" role="status">${sec<3+len?'すばらしい':sec<6+len?'いいね':'正解'}${X.cb>1?`<small>${X.cb}問れんぞく</small>`:''}</div>`);tm=setTimeout(next,950);return}
  X.cb=0;$('sess').classList.add('ans');const e=w.ex.find(e=>!e.a)||w.ex[0];
- $('af').innerHTML=`<div style="margin-top:14px;display:grid;gap:10px"><p class="res">${b?'ざんねん':'答えを見ておぼえよう'}　${esc(w.w)}${w.k?`【${esc(w.k)}】`:''}</p>${tree(w)}<p class="sub">${jj(e)}<br>${esc(e.t)} — ${esc(e.s)}</p></div>`;scrollTo(0,0)}
+ $('af').innerHTML=`<div style="margin-top:14px;display:grid;gap:10px"><p class="res">${b?'ざんねん':'答えを見ておぼえよう'}　${esc(w.w)}${w.k?`【${esc(w.k)}】`:''}</p>${w.m.length>1?`<p class="ms">${ms(w,1)}</p>`:''}${tree(w)}<p class="sub">${jj(e)}<br>${esc(e.t)} — ${esc(e.s)}</p></div>`;scrollTo(0,0)}
 function fin(){const g=X.n-X.ng.length,p=Math.round(g/X.n*100);
  sess(`<div class="setup"><div class="ring" style="--p:${p}%"><b>${g}/${X.n}</b><span>${p===100?'満点！':p>=80?'あと少し！':X.k==='cards'?'おぼえた':'正解'}</span></div>
  ${X.ng.length?`<button class="btn y go" data-a="again">${X.k==='cards'?'まだの':'まちがえた'} ${X.ng.length}語を もう一度</button>`:''}<div class="two" style="margin:0"><button class="btn${X.ng.length?' g':' y'}" data-a="more">つぎの10語</button><button class="btn g" data-a="home">ホームへ</button></div>
